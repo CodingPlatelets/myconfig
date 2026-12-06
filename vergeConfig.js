@@ -94,6 +94,7 @@ function main(content, profileName) {
 
   // 所有自定义规则必须放在通用规则集之前。规则字段中不要在逗号后留空格。
   const CUSTOM_RULES = [
+    "DOMAIN-SUFFIX, hf.co,DIRECT",
     "DOMAIN,vpn.hust.edu.cn,DIRECT",
     `DOMAIN-SUFFIX,hust.edu.cn,${CAMPUS}`,
     `IP-CIDR,202.114.0.0/16,${CAMPUS},no-resolve`,
