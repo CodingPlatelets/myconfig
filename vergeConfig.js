@@ -74,6 +74,7 @@ function main(content, profileName) {
   const ruleUrl = (name) => `https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/${name}.txt`;
   const domainRule = (name) => ({ ...ruleProviderBase, url: ruleUrl(name), path: `./ruleset/loyalsoldier/${name}.yaml` });
   const ipRule = (name) => ({ ...ruleProviderBase, behavior: "ipcidr", url: ruleUrl(name), path: `./ruleset/loyalsoldier/${name}.yaml` });
+  const codingProviders = ["openai", "anthropic", "google-gemini", "cursor"];
 
   const ruleProviders = {
     reject: domainRule("reject"),
@@ -91,6 +92,49 @@ function main(content, profileName) {
     lancidr: ipRule("lancidr"),
     cncidr: ipRule("cncidr"),
   };
+  for (const name of codingProviders) {
+    ruleProviders[name] = {
+      ...ruleProviderBase,
+      url: `https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/${name}.yaml`,
+      path: `./ruleset/metacubex/${name}.yaml`,
+    };
+  }
+
+  const codingSuffixes = [
+    "ct.sendgrid.net", "intercom.io", "intercomcdn.com", "workos.com", "workoscdn.com", "hcaptcha.com",
+    "antigravity.google.com", "antigravity.google.dev", "antigravity.dev", "antigravity.static.usercontent.goog",
+    "gemini.google.dev", "geminicodeassist.google.com", "githubassets.com", "githubusercontent.com",
+  ];
+  const codingHosts = [
+    "challenges.cloudflare.com", "humb.apple.com", "js.stripe.com", "workos.imgix.net",
+    "rum.browser-intake-datadoghq.com", "cdn.usefathom.com",
+    "accounts.google.com", "accounts.googleusercontent.com", "developers.google.com", "auth.cloud.google",
+    "lh3.googleusercontent.com", "lh5.googleusercontent.com", "modelsandbox.google.com",
+    "aicode.clients.google.com", "aicode.clients6.google.com", "signaler-pa.clients6.google.com",
+    "alkalicore-pa.clients.google.com", "alkalimakersuite-pa.clients.google.com",
+    "webchannel-alkalimakersuite-pa.clients.google.com",
+    "edgedl.me.gvt1.com", "us-central1-apt.pkg.dev", "us-central1-yum.pkg.dev",
+    "accounts.spacexsi.com", "accounts.x.ai", "auth.x.ai", "api.x.ai", "grok.com", "auth.grok.com",
+    "auth.grokipedia.com", "auth.grokusercontent.com", "cursor.blob.core.windows.net",
+    "agent-stores.s3.amazonaws.com", "agent-stores.s3.us-east-1.amazonaws.com",
+    "anysphere-binaries.s3.us-east-1.amazonaws.com", "registry.npmjs.org", "formulae.brew.sh",
+  ];
+  const codingGoogleApis = [
+    "apihub", "cloudresourcemanager", "discoveryengine", "discoveryengine.mtls",
+    "eu-discoveryengine", "eu-discoveryengine.mtls", "us-discoveryengine", "us-discoveryengine.mtls",
+    "feedback-pa", "firebaselogging-pa", "identitytoolkit", "jetski-webchannel", "modelarmor",
+    "oauth2", "oauth2.mtls", "openidconnect", "people", "play", "securetoken", "serviceusage",
+    "storage", "sts", "www",
+  ];
+  const codingRules = [
+    ...codingProviders.map(name => `RULE-SET,${name},${SELECT}`),
+    ...codingSuffixes.map(domain => `DOMAIN-SUFFIX,${domain},${SELECT}`),
+    ...codingHosts.map(host => `DOMAIN,${host},${SELECT}`),
+    ...codingGoogleApis.map(api => `DOMAIN,${api}.googleapis.com,${SELECT}`),
+    `DOMAIN-REGEX,^chatgpt-async-webps-prod-[a-z0-9-]+\\.webpubsub\\.azure\\.com$,${SELECT}`,
+    `DOMAIN-REGEX,^antigravity-(cli-|hub-|ide-)?auto-updater-974169037036\\.us-central1\\.run\\.app$,${SELECT}`,
+    `DOMAIN-REGEX,^([a-z0-9-]+-)?(aiplatform|businessaicode|cloudcode-pa|aicode|generativelanguage)(\\.[a-z0-9-]+\\.rep|\\.sandbox|\\.mtls)?\\.googleapis\\.com$,${SELECT}`,
+  ];
 
   // 所有自定义规则必须放在通用规则集之前。规则字段中不要在逗号后留空格。
   const CUSTOM_RULES = [
@@ -148,6 +192,7 @@ function main(content, profileName) {
     // 仅在匹配上述范围且节点不支持 UDP 时拒绝，避免继续落入直连规则。
     `${stunRule},REJECT`,
     ...CUSTOM_RULES,
+    ...codingRules,
     "RULE-SET,applications,DIRECT",
     "RULE-SET,private,DIRECT",
     `RULE-SET,reject,${REJECT}`,
