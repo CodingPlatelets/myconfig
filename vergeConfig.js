@@ -55,6 +55,9 @@ function main(content, profileName) {
     // 国内域名使用国内加密 DNS 以获取本地 CDN；这些域名会被 DNS 服务商看到。
     // 其他域名仍使用上面的代理 DoH。显式列出常见站点，避免规则库遗漏子域名。
     "nameserver-policy": {
+      "+.apple.com": domesticNameservers,
+      "+.apple.com.cn": domesticNameservers,
+      "+.cdn-apple.com": domesticNameservers,
       "+.qq.com": domesticNameservers,
       "+.jd.com": domesticNameservers,
       "+.taobao.com": domesticNameservers,
@@ -106,7 +109,7 @@ function main(content, profileName) {
     "gemini.google.dev", "geminicodeassist.google.com", "githubassets.com", "githubusercontent.com",
   ];
   const codingHosts = [
-    "challenges.cloudflare.com", "humb.apple.com", "js.stripe.com", "workos.imgix.net",
+    "challenges.cloudflare.com", "js.stripe.com", "workos.imgix.net",
     "rum.browser-intake-datadoghq.com", "cdn.usefathom.com",
     "accounts.google.com", "accounts.googleusercontent.com", "developers.google.com", "auth.cloud.google",
     "lh3.googleusercontent.com", "lh5.googleusercontent.com", "modelsandbox.google.com",
@@ -138,6 +141,9 @@ function main(content, profileName) {
 
   // 所有自定义规则必须放在通用规则集之前。规则字段中不要在逗号后留空格。
   const CUSTOM_RULES = [
+    "DOMAIN-SUFFIX,apple.com,DIRECT",
+    "DOMAIN-SUFFIX,apple.com.cn,DIRECT",
+    "DOMAIN-SUFFIX,cdn-apple.com,DIRECT",
     "DOMAIN-SUFFIX, hf.co,DIRECT",
     "DOMAIN,vpn.hust.edu.cn,DIRECT",
     `DOMAIN-SUFFIX,hust.edu.cn,${CAMPUS}`,
