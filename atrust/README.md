@@ -2,6 +2,10 @@
 
 在 macOS 或 Linux 上为一台目标机器创建独立的 OpenSSH 配置。客户端通过 TLS 验证代理证书，再用 HTTP CONNECT 和代理账号密码建立连接。目标机器仍使用自己的 SSH 密钥或登录密码。无需安装第三方 Python 包。
 
+## 掉线恢复
+
+已安装恢复工具时，运行 `atrust-login --check` 测试连接，运行 `atrust-login` 打开 VNC 并重新认证。参阅[一键安装、重新登录与换机复刻](RECOVERY.md)。
+
 ## 一键配置
 
 需要 Python 3.9+、OpenSSH 和已启用 HTTPS CONNECT 的代理。先通过可信渠道取得代理的 PEM 公共证书。只使用客户端时，无需部署服务端。
