@@ -1,0 +1,46 @@
+services:
+  atrust:
+    image: ${ATRUST_IMAGE:-hagb/docker-atrust:latest}
+    entrypoint: ["/bin/sh", "/opt/atrust-config/start.sh"]
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun
+    sysctls:
+      net.ipv4.conf.default.route_localnet: "1"
+    environment:
+      URLWIN: "1"
+    ports:
+      - "127.0.0.1:${ATRUST_VNC_PORT:-15901}:5901"
+      - "127.0.0.1:${ATRUST_CALLBACK_PORT:-54631}:54631"
+    volumes:
+      - atrust-data:/root
+      - ./start.sh:/opt/atrust-config/start.sh:ro
+    secrets:
+      - credentials
+      - vnc-password
+
+  tls:
+    image: haproxy:3.2-alpine
+    user: "${ATRUST_TLS_UID:?请先运行 init.sh}:${ATRUST_TLS_GID:?请先运行 init.sh}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${ATRUST_BIND_ADDRESS:-127.0.0.1}:${ATRUST_TLS_PORT:-54443}:54443"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    secrets:
+      - server-pem
+
+volumes:
+  atrust-data:
+
+secrets:
+  credentials:
+    file: ./secrets/credentials
+  vnc-password:
+    file: ./secrets/vnc-password
+  server-pem:
+    file: ./secrets/server.pem
