@@ -46,8 +46,11 @@ function main(content, profileName) {
     "enhanced-mode": "fake-ip",
     "fake-ip-range": "198.18.0.1/16",
     "fake-ip-filter": fakeIpFilter,
-    // 仅用于解析 DoH 主机名：必须能在无代理时使用。
-    "default-nameserver": ["223.5.5.5#DIRECT", "119.29.29.29#DIRECT"],
+    // 用国内 IP 直连 DoH，解析上游 DNS 主机名时也无需明文 53 端口。
+    "default-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT",
+    ],
     // 默认查询只走代理 DoH，避免未知域名同时向国内和境外 DNS 查询。
     nameserver: foreignNameservers,
     // 节点服务器域名必须在代理建立前解析，故只放可直连的国内 DNS。
@@ -55,6 +58,7 @@ function main(content, profileName) {
     // 国内域名使用国内加密 DNS 以获取本地 CDN；这些域名会被 DNS 服务商看到。
     // 其他域名仍使用上面的代理 DoH。显式列出常见站点，避免规则库遗漏子域名。
     "nameserver-policy": {
+      "+.cn": domesticNameservers,
       "+.apple.com": domesticNameservers,
       "+.apple.com.cn": domesticNameservers,
       "+.cdn-apple.com": domesticNameservers,
@@ -249,6 +253,11 @@ function main(content, profileName) {
 
   content.proxies = existingProxies;
   content.dns = dnsConfig;
+  // 保留 Verge 的 TUN 开关和自定义劫持地址。OpenSurge 的下游 IPv6 另由
+  // opensurge/dns-guard.yaml 接管，避免在订阅里重复添加 LAN-DNS 出站。
+  const tun = isPlainObject(content.tun) ? content.tun : {};
+  const hijack = Array.isArray(tun["dns-hijack"]) ? tun["dns-hijack"] : [];
+  content.tun = { ...tun, "dns-hijack": [...new Set([...hijack, "any:53", "tcp://any:53"])] };
   content["proxy-groups"] = groups;
   content["rule-providers"] = ruleProviders;
   content.rules = rules;
